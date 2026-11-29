@@ -1,15 +1,12 @@
 import cv2
 import matplotlib.pyplot as plt
-from frequency import dft, idft, fft_shift, get_spectrum
+from frequency import dft, fft_shift, get_spectrum
 from homomorphic import homomorphic_filter
 
-# قراءة الصورة grayscale
 img = cv2.imread("test.jpg", 0)
 
-# الفلتر
 out = homomorphic_filter(img)
 
-# الـ spectrum للعرض
 spec = get_spectrum(fft_shift(dft(img)))
 
 plt.subplot(1, 3, 1)
