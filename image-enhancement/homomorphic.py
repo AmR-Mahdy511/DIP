@@ -1,21 +1,20 @@
+import cv2
 import numpy as np
-from frequency import dft, idft, fft_shift, fft_unshift, apply_mask, get_distance_map
+from ..core import frequency
 
 
-def homomorphic_filter(image, d0=30, gamma_l=0.5, gamma_h=1.5, c=1.0):
-    img = np.log1p(np.float32(image))
+def homomorphic(gray, cutoff=30, gamma_low=0.5, gamma_high=2.0):
+    img = np.log1p(np.float32(gray))
 
-    spec = fft_shift(dft(img))
+    F = frequency.to_frequency(img)
 
-    d = get_distance_map(img.shape)
-    mask = (gamma_h - gamma_l) * (1 - np.exp(-c * d ** 2 / d0 ** 2)) + gamma_l
-    spec = apply_mask(spec, mask)
+    D = frequency.distance_grid(img.shape)
+    mask = np.where(D <= cutoff, gamma_low, gamma_high).astype(np.float32)
+    F = F * mask[:, :, np.newaxis]
 
-    result = idft(fft_unshift(spec))
+    F = np.fft.ifftshift(F, axes=(0, 1))
+    result = cv2.idft(F, flags=cv2.DFT_SCALE | cv2.DFT_REAL_OUTPUT)
 
     result = np.expm1(result)
-
-    low, high = np.percentile(result, (1, 99))
-    result = np.clip(result, low, high)
-    result = (result - low) / (high - low) * 255
+    result = cv2.normalize(result, None, 0, 255, cv2.NORM_MINMAX)
     return result.astype(np.uint8)
