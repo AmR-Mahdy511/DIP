@@ -16,5 +16,7 @@ def homomorphic(gray, cutoff=30, gamma_low=0.5, gamma_high=2.0):
     result = cv2.idft(F, flags=cv2.DFT_SCALE | cv2.DFT_REAL_OUTPUT)
 
     result = np.expm1(result)
-    result = cv2.normalize(result, None, 0, 255, cv2.NORM_MINMAX)
+
+    lo, hi = np.percentile(result, (0.5, 99.5))
+    result = np.clip((result - lo) * 255.0 / (hi - lo), 0, 255)
     return result.astype(np.uint8)
