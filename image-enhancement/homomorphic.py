@@ -18,5 +18,7 @@ def homomorphic(gray, cutoff=30, gamma_low=0.5, gamma_high=2.0):
     result = np.expm1(result)
 
     lo, hi = np.percentile(result, (0.5, 99.5))
+    if hi <= lo:
+        return gray
     result = np.clip((result - lo) * 255.0 / (hi - lo), 0, 255)
     return result.astype(np.uint8)
